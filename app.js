@@ -4,7 +4,7 @@ let db, name='', memory=new Map()
 const channel=typeof BroadcastChannel==='function' ? new BroadcastChannel('pingo-v1'):null
 function render(s){
   $('save').textContent=(name?'@'+name:'Guest')+(db?' · local save':' · temporary')
-  $('guest').hidden=!name
+  $('guest').hidden=!!window.pingitProfile||!name
   $('food').textContent=s.food+' snacks'
   $('level').textContent='LV '+(1+Math.floor(s.xp/5))
   $('points').textContent=s.points+' pts'
@@ -80,7 +80,9 @@ function select(key){
 function start(){
   let last=''
   try{last=localStorage.pingoProfile||''}catch{}
-  select(last)
+  const profile=window.pingitProfile
+  select(profile||last)
+  if(profile)input.readOnly=true
   for(const id of ['feed','play','rest'])$(id).onclick=()=>act(id)
   $('guest').onclick=()=>{select('');$('message').textContent='Back to guest.'}
   if(channel)channel.onmessage=e=>{if(e.data===name)act()}
@@ -88,7 +90,7 @@ function start(){
   setInterval(()=>{if(!document.hidden)act()},60000)
   form.onsubmit=async e=>{
     e.preventDefault()
-    const key=input.value.toLowerCase()
+    const key=profile||input.value.toLowerCase()
     const button=form.querySelector('button')
     button.disabled=true
     $('message').textContent='Checking @'+key+'…'
