@@ -19,7 +19,9 @@ function render(s){
     return b
   }))
 }
-function act(action,payload,key=name){
+const saveKey = login => window.pingitProfile?.saveKey || login
+function act(action,payload,login=name){
+  const key=saveKey(login)
   const apply=state=>{
     const s=state||hatch(Date.now())
     const msg=update(s,Date.now(),action,payload)
@@ -27,7 +29,7 @@ function act(action,payload,key=name){
   }
   function finish({s,msg}){
     if(action) channel?.postMessage(key)
-    if(key!==name)return
+    if(key!==saveKey(name))return
     render(s)
     if(msg)$('message').textContent=msg
     if(['play','feed'].includes(action)&&msg.includes('+1')&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
@@ -74,18 +76,18 @@ function act(action,payload,key=name){
 }
 function select(key){
   name=input.value=key
-  try{localStorage.pingoProfile=key}catch{}
+  if(!window.pingitProfile)try{localStorage.pingoProfile=key}catch{}
   act()
 }
 function start(){
   let last=''
   try{last=localStorage.pingoProfile||''}catch{}
-  const profile=window.pingitProfile
+  const profile=window.pingitProfile?.login
   select(profile||last)
   if(profile)input.readOnly=true
   for(const id of ['feed','play','rest'])$(id).onclick=()=>act(id)
   $('guest').onclick=()=>{select('');$('message').textContent='Back to guest.'}
-  if(channel)channel.onmessage=e=>{if(e.data===name)act()}
+  if(channel)channel.onmessage=e=>{if(e.data===saveKey(name))act()}
   document.onvisibilitychange=()=>{if(!document.hidden)act()}
   setInterval(()=>{if(!document.hidden)act()},60000)
   form.onsubmit=async e=>{
