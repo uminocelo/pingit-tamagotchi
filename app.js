@@ -2,6 +2,16 @@ const $=id=>document.getElementById(id)
 const form=document.querySelector('form'), input=form.querySelector('input')
 let db, name='', memory=new Map()
 const channel=typeof BroadcastChannel==='function' ? new BroadcastChannel('pingo-v1'):null
+if(window.pingitProfile)window.setPinmon=appearance=>{
+  if(appearance.version!==1)return
+  const image=document.createElementNS('http://www.w3.org/2000/svg','image')
+  image.setAttribute('href',appearance.image)
+  image.setAttribute('width',32)
+  image.setAttribute('height',32)
+  image.setAttribute('y',24-appearance.feet*2/3)
+  image.style.imageRendering='pixelated'
+  $('pet').replaceChildren(image)
+}
 function render(s){
   $('save').textContent=(name?'@'+name:'Guest')+(db?' · local save':' · temporary')
   $('guest').hidden=!!window.pingitProfile||!name
@@ -113,5 +123,51 @@ try{
     request.result.createObjectStore('events')
   }
   request.onerror=start
-  request.onsuccess=()=>{db=request.result;start()}
+  request.onsuccess=()=>{db=request.result;checkLegacy()}
 }catch{start()}
+
+// Decide before start() creates a new pet. Never hold a transaction open
+// while the player is deciding, and check the destination again on copy.
+function checkLegacy(){
+  if(!window.pingitProfile)return start()
+  const {login,saveKey:key}=window.pingitProfile
+  const tx=db.transaction('pets')
+  const pets=tx.objectStore('pets')
+  const source=pets.get(login), occupied=pets.count(key)
+  tx.onabort=start
+  tx.oncomplete=()=>{
+    if(occupied.result||!source.result)return start()
+    const dialog=$('legacy')
+    $('copy-detail').textContent='This browser has a standalone save for @'+login+
+      ' with '+source.result.xp+' care XP. Copy it into your '+
+      (key.startsWith('github:')?'GitHub':'nickname')+' profile?'
+    $('fresh').onclick=()=>dialog.close()
+    $('copy').onclick=()=>dialog.close('copy')
+    dialog.onclose=()=>dialog.returnValue==='copy'?copyLegacy(login,key):start()
+    dialog.showModal()
+  }
+}
+function copyLegacy(login,key){
+  const tx=db.transaction(['pets','events'],'readwrite')
+  const pets=tx.objectStore('pets'), events=tx.objectStore('events')
+  const source=pets.get(login), occupied=pets.count(key)
+  occupied.onsuccess=()=>{
+    if(occupied.result||!source.result)return
+    pets.add(source.result,key)
+    // Public event IDs are strings. Copy their claims with the snack balance.
+    const rows=events.openCursor(IDBKeyRange.bound([login],[login,[]]))
+    rows.onsuccess=()=>{
+      const row=rows.result
+      if(!row)return
+      events.put(row.value,[key,row.key[1]])
+      row.continue()
+    }
+  }
+  tx.oncomplete=start
+  tx.onabort=()=>{
+    $('message').textContent='Copy failed. Reload to retry. Your original save is unchanged.'
+    db.close()
+    db=null
+    start()
+  }
+}

@@ -25,3 +25,8 @@ Clearing site data resets progress. No cloud backup or anti-cheat.
   simulating missed frames. Visible pages refresh once per minute.
 - Block storage to try temporary in-memory play. Disable networking to
   test sync failure while keeping the current pet playable.
+
+When launched from Pingit, the hub supplies pinmon's appearance and selects
+a separate save for the signed-in identity. An empty slot can copy a matching
+standalone pet and its event history. This leaves the original intact.
+Care XP and GitHub evolution XP are independent.
