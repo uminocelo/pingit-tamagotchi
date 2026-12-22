@@ -1,6 +1,6 @@
-# Pingo Tamagotchi
+# Pingit Tamagotchi
 
-A browser playground starring the pixel pet from Pingo Skyrunner.
+A browser playground starring the pixel pet from Pingit Skyrunner.
 Run `python3 -m http.server 8080 --bind 127.0.0.1` here and visit
 http://127.0.0.1:8080. Run `node test.js` for game logic checks.
 

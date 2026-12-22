@@ -39,7 +39,7 @@ function update(s, now, action, payload) {
     s.full=Math.min(100,s.full+(has(0)?40:30))
   }else if(action==='play'){
     if(s.energy<20) return 'Time for a nap!'
-    if(s.full<10) return 'Feed Pingo first!'
+    if(s.full<10) return 'Feed pinmon first!'
     s.energy-=20
     s.full-=10
     s.joy=Math.min(100,s.joy+(has(2)?35:25))
