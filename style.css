@@ -39,3 +39,5 @@ p{font:14px/1.5 monospace;color:#ccc6dd;margin:17px 0 0}
 #legacy p{margin:12px 0 20px;overflow-wrap:anywhere}
 #legacy button{padding:10px 14px}
 #fresh{background:#494260;color:white}
+#pad-keys{text-align:center;font-size:13px}
+.pad button:focus{outline:3px solid #fff6e3;outline-offset:3px}

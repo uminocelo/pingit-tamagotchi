@@ -4,6 +4,8 @@ A browser playground starring the pixel pet from Pingit Skyrunner.
 Run `python3 -m http.server 8080 --bind 127.0.0.1` here and visit
 http://127.0.0.1:8080. Run `node test.js` for game logic checks.
 
+Controllers work too. Move with the stick or D-pad and press A to select.
+
 Play to earn snacks, feed to restore fullness and nap to recover energy.
 Each successful play or feed earns one skill point and one XP. Every five
 XP adds a level. Buy the upper skill before the lower one in each branch.
