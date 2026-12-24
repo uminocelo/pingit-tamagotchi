@@ -42,21 +42,31 @@ async function feedSpark(){
   finally{taking=false}
 }
 $('spark').onclick=feedSpark
+// Pingit's own skill tree says which skills are learned.
+let learned=[], skillHint=''
+if(window.pingitProfile)window.setSkills=(indexes,hint)=>{
+  const changed=String(indexes)!==String(learned)
+  learned=indexes
+  skillHint=hint
+  if(changed&&name)act()
+}
 function render(s){
   $('save').textContent=(name?'@'+name:'Guest')+(db?' · local save':' · temporary')
   $('guest').hidden=!!window.pingitProfile||!name
   $('food').textContent=s.food+' snacks'
   if(!sparks)$('level').textContent=window.pingitProfile?'LV …':'LV '+(1+Math.floor(s.xp/5))
   // In Pingit the level comes from Sparks, so care has its own.
-  $('points').textContent=(window.pingitProfile?'Care '+(1+Math.floor(s.xp/5))+' · ':'')+s.points+' pts'
+  $('points').textContent=window.pingitProfile?'Care '+(1+Math.floor(s.xp/5)):s.points+' pts'
+  $('skill-hint').hidden=!skillHint
+  $('skill-hint').textContent=skillHint
   $('stats').innerHTML=['full','joy','energy'].map(k=>'<label>'+k+' <progress max="100" value="'+s[k]+'"></progress></label>').join('')
   // Rebuilding the tree must not drop the controller or keyboard position.
   const focused=[...$('tree').children].indexOf(document.activeElement)
   $('tree').replaceChildren(...skills.map(([title,desc,cost,parent],i)=>{
     const b=document.createElement('button')
-    const known=s.skills.includes(i)
-    b.innerHTML=title+'<span>'+desc+'</span>'+(known?'✓ Learned':cost+' pts')
-    b.disabled=known||s.points<cost||(parent!=null&&!s.skills.includes(parent))
+    const known=s.skills.includes(i)||learned.includes(i)
+    b.innerHTML=title+'<span>'+desc+'</span>'+(known?'✓ Learned':window.pingitProfile?'Not learned':cost+' pts')
+    b.disabled=known||!!window.pingitProfile||s.points<cost||(parent!=null&&!s.skills.includes(parent))
     b.classList.toggle('known',known)
     b.onclick=()=>act('learn',i)
     return b
@@ -110,14 +120,14 @@ function act(action,payload,login=name){
   const key=saveKey(login)
   const apply=state=>{
     const s=state||hatch(Date.now())
-    const msg=update(s,Date.now(),action,payload)
+    const msg=update(s,Date.now(),action,payload,learned)
     return {s,msg}
   }
   function finish({s,msg}){
     if(action) channel?.postMessage(key)
     if(key!==saveKey(name))return
     render(s)
-    if(msg)$('message').textContent=msg+(action==='spark'&&payload?' · Level '+payload+'!':'')
+    if(msg)$('message').textContent=(window.pingitProfile?msg.replace('skill point','care'):msg)+(action==='spark'&&payload?' · Level '+payload+'!':'')
     if(['play','feed','spark'].includes(action)&&msg.includes('+1'))rumble(activePad,70,.4)
     if(['play','feed','spark'].includes(action)&&msg.includes('+1')&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
       $('pet').animate([{transform:'translateY(0)'},{transform:'translateY(-9px)'},{transform:'translateY(0)'}],400)

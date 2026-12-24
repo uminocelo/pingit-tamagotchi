@@ -32,6 +32,7 @@ form{grid-template-columns:1fr 70px}
 input{background:#17152a;color:white;padding-left:12px}
 p{font:14px/1.5 monospace;color:#ccc6dd;margin:17px 0 0}
 #message{text-align:center;color:#ffda79}
+#skill-hint{margin:-14px 0 26px}
 #spark{width:100%;background:#ffda79}
 #guest{margin-top:12px;background:transparent;color:white;box-shadow:none;text-decoration:underline}
 @media(max-width:740px){main{margin:auto;max-width:550px;padding:10px}article{display:block}aside{border:0;border-top:2px solid #494260}aside,section{padding:16px}header span{display:none}strong{font-size:24px}#stats{grid-template-columns:repeat(3,minmax(0,1fr))}}

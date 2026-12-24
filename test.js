@@ -23,4 +23,9 @@ const full=hatch(0)
 full.full=100
 assert.match(update(full,0,'spark'),/Spark/)
 assert.deepEqual([full.full,full.joy,full.xp,full.points,full.food],[100,60,1,1,3])
+const helped=hatch(0)
+helped.full=50
+update(helped,3600000,'feed',undefined,[0,1])
+assert.equal(helped.full,88)
+assert.deepEqual(helped.skills,[])
 console.log('Game checks passed')
