@@ -19,4 +19,8 @@ assert.equal(pet.energy,85)
 update(pet,3600000*100)
 assert.equal(pet.full,0)
 assert.equal(pet.energy,100)
+const full=hatch(0)
+full.full=100
+assert.match(update(full,0,'spark'),/Spark/)
+assert.deepEqual([full.full,full.joy,full.xp,full.points,full.food],[100,60,1,1,3])
 console.log('Game checks passed')

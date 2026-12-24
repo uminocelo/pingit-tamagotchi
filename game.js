@@ -33,7 +33,7 @@ function update(s, now, action, payload) {
     return 'A cozy nap. Zzz…'
   }
   if(action==='feed'){
-    if(!s.food) return 'Sync GitHub or play for snacks.'
+    if(!s.food) return 'Play to find a snack.'
     if(s.full>=99) return 'Already full!'
     s.food--
     s.full=Math.min(100,s.full+(has(0)?40:30))
@@ -44,9 +44,13 @@ function update(s, now, action, payload) {
     s.full-=10
     s.joy=Math.min(100,s.joy+(has(2)?35:25))
     s.food++
+  }else if(action==='spark'){
+    // Pingit already took the Spark, so this always works, even when full.
+    s.full=Math.min(100,s.full+(has(0)?40:30))
+    s.joy=Math.min(100,s.joy+10)
   }else return ''
   s.xp++
   s.points++
-  return (action==='play'?'Found a snack!':'Yum!')+' +1 skill point'
+  return {play:'Found a snack!',feed:'Yum!',spark:'Crackle! A Spark!'}[action]+' +1 skill point'
 }
 if(typeof module!=='undefined') module.exports={hatch,update}
