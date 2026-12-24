@@ -12,12 +12,43 @@ if(window.pingitProfile)window.setPinmon=appearance=>{
   image.style.imageRendering='pixelated'
   $('pet').replaceChildren(image)
 }
+// Pingit counts Sparks and levels. The game only asks for one and shows them.
+let sparks=null, takeSpark=null, taking=false
+if(window.pingitProfile)window.setSparks=(view,take)=>{
+  sparks=view
+  takeSpark=take
+  $('pantry').hidden=true
+  $('sparks').hidden=false
+  showSparks()
+}
+function showSparks(){
+  const left=sparks.balance+sparks.free
+  $('level').textContent='LV '+sparks.level
+  $('spark-count').textContent=left+' left'
+  $('spark-next').textContent=sparks.next+' '+(left?'Sparks come from new public commits.':'New ones come from public commits, and three are free every day.')
+  const hadFocus=document.activeElement===$('spark')
+  $('spark').disabled=!left
+  if(hadFocus&&!left)$('feed').focus({preventScroll:true})
+}
+async function feedSpark(){
+  if(taking)return
+  taking=true
+  $('message').textContent='Feeding a Spark…'
+  try{
+    const result=await takeSpark()
+    if(result)act('spark',result.gained?result.level:0)
+    else $('message').textContent='No Sparks left for now.'
+  }catch{$('message').textContent='Could not reach Pingit. Try again, no Spark is lost.'}
+  finally{taking=false}
+}
+$('spark').onclick=feedSpark
 function render(s){
   $('save').textContent=(name?'@'+name:'Guest')+(db?' · local save':' · temporary')
   $('guest').hidden=!!window.pingitProfile||!name
   $('food').textContent=s.food+' snacks'
-  $('level').textContent='LV '+(1+Math.floor(s.xp/5))
-  $('points').textContent=s.points+' pts'
+  if(!sparks)$('level').textContent=window.pingitProfile?'LV …':'LV '+(1+Math.floor(s.xp/5))
+  // In Pingit the level comes from Sparks, so care has its own.
+  $('points').textContent=(window.pingitProfile?'Care '+(1+Math.floor(s.xp/5))+' · ':'')+s.points+' pts'
   $('stats').innerHTML=['full','joy','energy'].map(k=>'<label>'+k+' <progress max="100" value="'+s[k]+'"></progress></label>').join('')
   // Rebuilding the tree must not drop the controller or keyboard position.
   const focused=[...$('tree').children].indexOf(document.activeElement)
@@ -86,9 +117,9 @@ function act(action,payload,login=name){
     if(action) channel?.postMessage(key)
     if(key!==saveKey(name))return
     render(s)
-    if(msg)$('message').textContent=msg
-    if(['play','feed'].includes(action)&&msg.includes('+1'))rumble(activePad,70,.4)
-    if(['play','feed'].includes(action)&&msg.includes('+1')&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
+    if(msg)$('message').textContent=msg+(action==='spark'&&payload?' · Level '+payload+'!':'')
+    if(['play','feed','spark'].includes(action)&&msg.includes('+1'))rumble(activePad,70,.4)
+    if(['play','feed','spark'].includes(action)&&msg.includes('+1')&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
       $('pet').animate([{transform:'translateY(0)'},{transform:'translateY(-9px)'},{transform:'translateY(0)'}],400)
   }
   if(!db){
