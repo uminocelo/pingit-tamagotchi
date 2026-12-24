@@ -33,4 +33,6 @@ a separate save for the signed-in identity. An empty slot can copy a matching
 standalone pet and its event history. This leaves the original intact.
 Care XP and GitHub evolution XP are independent.
 Pingit also counts Sparks and pinmon's level. Its `setSparks` call replaces the
-GitHub pantry with a Feed a Spark button and shows that level.
+GitHub pantry with a Feed a Spark button and shows that level. Skills are learned
+in Pingit's skill tree, which `setSkills` passes to the game. Skills that a pet
+learned with care points stay.

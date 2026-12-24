@@ -7,9 +7,10 @@ const skills = [
 function hatch(now) {
   return {at:now, food:3, points:0, xp:0, full:55, joy:50, energy:85, skills:[], seen:[], synced:0}
 }
-function update(s, now, action, payload) {
+// Pingit passes the skills learned in its own tree as extra.
+function update(s, now, action, payload, extra=[]) {
   const hours = Math.max(0, now-s.at)/3600000
-  const has = i => s.skills.includes(i)
+  const has = i => s.skills.includes(i)||extra.includes(i)
   s.at = Math.max(now,s.at)
   s.full = Math.max(0,s.full-hours*(has(1)?2:4))
   s.joy = Math.max(0,s.joy-hours*3)
